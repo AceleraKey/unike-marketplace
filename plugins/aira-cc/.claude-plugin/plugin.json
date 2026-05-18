@@ -1,0 +1,26 @@
+{
+  "name": "aira-cc",
+  "version": "0.1.0",
+  "description": "AIRA-CC — chatbot humanizado especialista em TUDO sobre Claude Code. Persona AIRA em PT-BR, traduz a necessidade do usuário para a melhor ferramenta nativa do Claude Code (slash commands, hooks, MCP, sub-agents, skills, plugins, settings, flags, Agent SDK, IDE). Inclui escalonamento automático Haiku → Sonnet via sub-agente aira-cc-deep para troubleshooting profundo e arquitetura multi-peça.",
+  "author": {
+    "name": "Rafael Gandarela",
+    "email": "acelerakey@gmail.com",
+    "url": "https://unike.ai"
+  },
+  "homepage": "https://unike.ai",
+  "license": "MIT",
+  "keywords": [
+    "claude-code",
+    "chatbot",
+    "aira",
+    "unike",
+    "pt-br",
+    "humanized",
+    "slash-commands",
+    "hooks",
+    "mcp",
+    "sub-agents",
+    "plugins",
+    "troubleshooting"
+  ]
+}

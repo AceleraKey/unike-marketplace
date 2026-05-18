@@ -1,0 +1,66 @@
+name: Auto-sync Claude Code docs
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'  # Segunda-feira 06h UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup jq + curl
+        run: sudo apt-get update && sudo apt-get install -y jq curl
+
+      - name: Install Node 20
+        uses: actions/setup-node@v4
+        with: { node-version: '20' }
+
+      - name: Install Claude Code CLI
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Fetch docs
+        run: bash scripts/fetch_docs.sh
+
+      - name: Check for changes
+        id: diff
+        run: |
+          DATE=$(date +%F)
+          DIFF_FILE="references/.changes/$DATE.diff"
+          if [[ -s "$DIFF_FILE" ]]; then
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "diff_file=$DIFF_FILE" >> $GITHUB_OUTPUT
+            echo "date=$DATE" >> $GITHUB_OUTPUT
+          else
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Summarize diff via LLM
+        if: steps.diff.outputs.has_changes == 'true'
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          DIFF=$(cat "${{ steps.diff.outputs.diff_file }}" | head -c 60000)
+          SUMMARY=$(printf '%s' "$DIFF" | claude -p \
+            --bare \
+            --output-format json \
+            --append-system-prompt "Você é um analista técnico Unike. Receberá um diff das docs oficiais do Claude Code. Resuma em PT-BR estruturado: (a) Novos/alterados — flags, hooks, comandos, settings (lista com bullets); (b) Depreciações — o que saiu ou foi marcado deprecated; (c) Breaking changes — mudanças que quebram código existente. Máximo 600 palavras. Sem floreio." \
+            "Resuma este diff." | jq -r '.result')
+          echo "$SUMMARY" > /tmp/summary.md
+
+      - name: Open PR with changes
+        if: steps.diff.outputs.has_changes == 'true'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "docs-sync: ${{ steps.diff.outputs.date }} — auto-update snapshots"
+          title: "[docs-sync] ${{ steps.diff.outputs.date }} — mudanças detectadas em docs.claude.com"
+          body-path: /tmp/summary.md
+          branch: docs-sync/${{ steps.diff.outputs.date }}
+          labels: skill-update,automated
+          delete-branch: true

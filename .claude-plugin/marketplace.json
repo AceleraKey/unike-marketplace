@@ -1,0 +1,29 @@
+{
+  "name": "unike-marketplace",
+  "owner": {
+    "name": "Unike.AI",
+    "email": "acelerakey@gmail.com",
+    "url": "https://unike.ai"
+  },
+  "metadata": {
+    "description": "Marketplace oficial Unike.AI — agentes, skills e plugins para Claude Code criados pela equipe Unike, com persona AIRA e foco em produtividade executiva.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "aira-cc",
+      "source": "./plugins/aira-cc",
+      "description": "AIRA-CC — chatbot humanizado especialista em TUDO sobre Claude Code (slash commands, hooks, MCP, sub-agents, skills, plugins, settings, flags, headless, IDE). Persona PT-BR caloroso, traduz necessidade do usuário para a melhor ferramenta nativa. Escalonamento automático Haiku → Sonnet para troubleshooting profundo.",
+      "version": "0.1.0",
+      "author": {
+        "name": "Rafael Gandarela",
+        "email": "acelerakey@gmail.com"
+      },
+      "homepage": "https://unike.ai",
+      "license": "MIT",
+      "keywords": ["claude-code", "chatbot", "aira", "unike", "pt-br", "sub-agent", "haiku", "sonnet", "humanized"],
+      "category": "developer-tools",
+      "strict": false
+    }
+  ]
+}
